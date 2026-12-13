@@ -21,7 +21,6 @@
       --low: #f59e0b;
       --ai: #a78bfa;
       --ai-soft: rgba(167, 139, 250, 0.14);
-      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,8 +37,8 @@
     .app { max-width: 780px; margin: 0 auto; display: none; }
     .app.unlocked { display: block; }
 
-    /* Hard Key Lock Screen */
-    .lock-screen {
+    /* Key Screen */
+    .key-screen {
       min-height: 92vh;
       display: flex;
       align-items: center;
@@ -47,11 +46,11 @@
       padding: 16px;
     }
 
-    .lock-screen.hidden { display: none; }
+    .key-screen.hidden { display: none; }
 
-    .lock-card {
+    .key-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 360px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -59,19 +58,17 @@
       text-align: center;
     }
 
-    .lock-title { font-size: 1.25rem; font-weight: 800; margin: 0 0 6px; }
-    .lock-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+    .key-title { font-size: 1.2rem; font-weight: 800; margin: 0 0 12px; }
 
-    .lock-input {
+    .key-input {
       text-align: center;
       font-size: 1rem;
-      letter-spacing: 0.08em;
       font-weight: 700;
       padding: 12px;
       margin-bottom: 10px;
     }
 
-    .lock-err {
+    .key-err {
       color: #fca5a5;
       font-size: 0.82rem;
       min-height: 20px;
@@ -317,14 +314,13 @@
 </head>
 <body>
 
-<!-- HARD KEY LOCK SCREEN -->
-<div class="lock-screen" id="lockScreen">
-  <div class="lock-card">
-    <h2 class="lock-title">Hard Key Required</h2>
-    <div class="lock-sub">Enter your program key to access Cut & Strength Pro</div>
-    <input type="password" id="hardKeyInput" class="lock-input" placeholder="Enter Hard Key" autocomplete="off" onkeydown="if(event.key==='Enter') unlockApp()" />
-    <button class="primary" id="unlockBtn" style="width:100%;padding:11px;" onclick="unlockApp()">Unlock Program</button>
-    <div class="lock-err" id="lockError"></div>
+<!-- KEY SCREEN -->
+<div class="key-screen" id="keyScreen">
+  <div class="key-card">
+    <h2 class="key-title">Key</h2>
+    <input type="password" id="programKeyInput" class="key-input" placeholder="Key" autocomplete="off" onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockApp(); }" />
+    <button class="primary" id="enterKeyBtn" style="width:100%;padding:11px;" onclick="unlockApp()">Enter</button>
+    <div class="key-err" id="keyError"></div>
   </div>
 </div>
 
@@ -516,9 +512,9 @@
 </div>
 
 <script>
-  // HARDCODED PROGRAM ACCESS KEY (edit before uploading if you want a custom key)
-  const HARD_PROGRAM_KEY = "SH0X-90B-CUT10-2026#";
-  const SESSION_UNLOCK_FLAG = "cut_strength_hard_unlocked_v1";
+  // PROGRAM KEY (edit before uploading if you want a custom key)
+  const PROGRAM_KEY = "SH0X-90B-CUT10-2026#";
+  const SESSION_UNLOCK_FLAG = "cut_strength_key_unlocked_v1";
 
   let failedAttempts = 0;
   let lockoutUntil = 0;
@@ -536,9 +532,9 @@
 
   function startCooldown(seconds) {
     lockoutUntil = Date.now() + seconds * 1000;
-    const input = document.getElementById("hardKeyInput");
-    const btn = document.getElementById("unlockBtn");
-    const errEl = document.getElementById("lockError");
+    const input = document.getElementById("programKeyInput");
+    const btn = document.getElementById("enterKeyBtn");
+    const errEl = document.getElementById("keyError");
     input.disabled = true;
     btn.disabled = true;
 
@@ -552,35 +548,35 @@
         btn.disabled = false;
         errEl.textContent = "";
       } else {
-        errEl.textContent = `Too many wrong keys. Wait ${rem}s...`;
+        errEl.textContent = `Wait ${rem}s...`;
       }
     }, 250);
   }
 
   function revealMainApp() {
-    document.getElementById("lockScreen").classList.add("hidden");
+    document.getElementById("keyScreen").classList.add("hidden");
     document.getElementById("mainApp").classList.add("unlocked");
     render();
   }
 
   function unlockApp() {
     if (Date.now() < lockoutUntil) return;
-    const entered = document.getElementById("hardKeyInput").value;
-    const errEl = document.getElementById("lockError");
+    const entered = document.getElementById("programKeyInput").value;
+    const errEl = document.getElementById("keyError");
 
-    if (timingSafeEqual(entered, HARD_PROGRAM_KEY)) {
+    if (timingSafeEqual(entered, PROGRAM_KEY)) {
       failedAttempts = 0;
       errEl.textContent = "";
-      document.getElementById("hardKeyInput").value = "";
+      document.getElementById("programKeyInput").value = "";
       sessionStorage.setItem(SESSION_UNLOCK_FLAG, "1");
       revealMainApp();
     } else {
       failedAttempts++;
-      document.getElementById("hardKeyInput").value = "";
+      document.getElementById("programKeyInput").value = "";
       if (failedAttempts >= 5) {
         startCooldown(30);
       } else {
-        errEl.textContent = `Invalid hard key (${failedAttempts}/5 attempts used).`;
+        errEl.textContent = `Invalid key (${failedAttempts}/5).`;
       }
     }
   }
@@ -588,9 +584,9 @@
   function lockApp() {
     sessionStorage.removeItem(SESSION_UNLOCK_FLAG);
     document.getElementById("mainApp").classList.remove("unlocked");
-    document.getElementById("lockScreen").classList.remove("hidden");
-    document.getElementById("hardKeyInput").value = "";
-    document.getElementById("hardKeyInput").focus();
+    document.getElementById("keyScreen").classList.remove("hidden");
+    document.getElementById("programKeyInput").value = "";
+    document.getElementById("programKeyInput").focus();
   }
 
   const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
