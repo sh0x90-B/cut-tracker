@@ -496,7 +496,7 @@
     <div class="field">
       <label>Provider</label>
       <select id="aiProviderInput">
-        <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+        <option value="gemini">Google Gemini (gemini-3.5-flash-lite)</option>
         <option value="openai">OpenAI (gpt-4o-mini)</option>
       </select>
     </div>
@@ -1100,7 +1100,7 @@
       if (!res.ok) throw new Error(data.error?.message || "OpenAI request failed");
       return data.choices?.[0]?.message?.content?.trim() || "No response.";
     } else {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
